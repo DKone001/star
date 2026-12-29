@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="STAR · 太阳系写实摄影集 — 22 件 4K–10K 16-bit Cycles 物理路径追踪太阳系美术馆典藏线上展。" />
+  <meta name="theme-color" content="#040405" />
+  <title>STAR · 太阳系写实摄影集 | Online Exhibition</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#exhibition-main">跳至展陈作品</a>
+
+  <!-- Minimal Sticky Museum Navigation + 1px Reading Progress Thread -->
+  <nav class="topbar" aria-label="展厅导览">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="STAR 首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">STAR</span>
+        <span class="brand-sub">ARCHIVE · 22 WORKS</span>
+      </a>
+      <div class="topbar-right">
+        <ul class="nav-links">
+          <li><a href="#series-a" data-nav="series-a"><span>I</span> 星际巡礼</a></li>
+          <li><a href="#series-b" data-nav="series-b"><span>II</span> 巨物纪实</a></li>
+          <li><a href="#series-c" data-nav="series-c"><span>III</span> 先锋思潮</a></li>
+        </ul>
+        <button
+          type="button"
+          id="drawer-open"
+          class="index-btn"
+          aria-expanded="false"
+          aria-controls="index-drawer"
+          aria-label="打开 22 件作品总目索引"
+        >
+          <span>总目</span>
+          <span class="index-count">22</span>
+        </button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+  </nav>
+
+  <!-- Hero Curatorial Portal (Above the Fold — Subtle B5 Backlit Saturn Portal Backdrop) -->
+  <header id="top" class="hero">
+    <div class="hero-backdrop" aria-hidden="true">
+      <img
+        src="assets/thumb/B5_cassini_eclipse.webp"
+        alt=""
+        width="1600"
+        height="681"
+        fetchpriority="low"
+        decoding="async"
+      />
+    </div>
+    <div class="hero-inner">
+      <div class="hero-masthead">
+        <div class="hero-kicker">
+          <span>SOLAR SYSTEM REALISM ARCHIVE</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>BLENDER 5.3 CYCLES · AgX</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>MONOGRAPH 2026</span>
+        </div>
+
+        <h1 class="hero-title">
+          STAR<span class="hero-dot" aria-hidden="true">·</span>太阳系写实摄影集
+        </h1>
+      </div>
+
+      <p class="hero-statement">
+        一场横跨 45 亿公里真空尺度的纯物理光影策展。全集 <strong>22 件典藏作品</strong>均基于真实 NASA / LRO 16-bit 科学高程与物理路径追踪独立构建，并以私人藏书中的二十二句原文作序——从 IMAX 宽银幕巨物纪实，延伸至至上主义、蒙德里安拼窗、杜塞尔多夫类型学与极窄竖碑神殿。
+      </p>
+
+      <div class="hero-specs" role="list" aria-label="展陈规格">
+        <div class="spec-item" role="listitem">
+          <span class="spec-val">22</span>
+          <span class="spec-lbl">正式入册典藏</span>
+        </div>
+        <div class="spec-item" role="listitem">
+          <span class="spec-val">3</span>
+          <span class="spec-lbl">策展乐章分馆</span>
+        </div>
+        <div class="spec-item" role="listitem">
+          <span class="spec-val">4K – 10K</span>
+          <span class="spec-lbl">16-bit 母版源图</span>
+        </div>
+        <div class="spec-item" role="listitem">
+          <span class="spec-val">100%</span>
+          <span class="spec-lbl">物理路径追踪</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#series-a" class="hero-cta">步入展厅 ↓</a>
+        <span class="hero-hint hero-hint-desktop">点击任意作品进入纯黑暗房 · 4K 滚轮缩放 · 移至上下边沿唤出控制栏</span>
+        <span class="hero-hint hero-hint-touch">轻点进入纯黑暗房 · 左右滑动切图 · 双指缩放 · 下拉返回</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Exhibition Gallery Chapters -->
+  <main id="exhibition-main">
+    <!-- Chapter I: Series A (Above/near fold — kept eager for LCP) -->
+    <section id="series-a" class="chapter" aria-labelledby="heading-series-a">
+      <div class="chapter-head">
+        <div class="chapter-lockup">
+          <span class="chapter-index">01 — 05 · SERIES A</span>
+          <h2 id="heading-series-a" aria-label="星际巡礼"><span aria-hidden="true">星</span><span aria-hidden="true">际</span><span aria-hidden="true">巡</span><span aria-hidden="true">礼</span></h2>
+        </div>
+        <p class="chapter-desc">2.35:1 宽银幕肖像。冷峻单向硬光下的行星巡航。</p>
+      </div>
+      <div class="gallery-grid grid-cinema" data-chapter="series-a"></div>
+    </section>
+
+    <!-- Chapter II: Series B (Below the fold — deferred via content-visibility: auto) -->
+    <section id="series-b" class="chapter chapter-deferred" aria-labelledby="heading-series-b">
+      <div class="chapter-head">
+        <div class="chapter-lockup">
+          <span class="chapter-index">06 — 10 · SERIES B</span>
+          <h2 id="heading-series-b" aria-label="巨物纪实"><span aria-hidden="true">巨</span><span aria-hidden="true">物</span><span aria-hidden="true">纪</span><span aria-hidden="true">实</span></h2>
+        </div>
+        <p class="chapter-desc">最高 10K 16-bit。以微缩人造尺度，丈量宇宙巨物的重量。</p>
+      </div>
+      <div class="gallery-grid grid-cinema" data-chapter="series-b"></div>
+    </section>
+
+    <!-- Chapter III: Series C (Unified 12 works — Below the fold, deferred via content-visibility: auto) -->
+    <section id="series-c" class="chapter chapter-deferred" aria-labelledby="heading-series-c">
+      <div class="chapter-head">
+        <div class="chapter-lockup">
+          <span class="chapter-index">11 — 22 · SERIES C</span>
+          <h2 id="heading-series-c" aria-label="先锋思潮"><span aria-hidden="true">先</span><span aria-hidden="true">锋</span><span aria-hidden="true">思</span><span aria-hidden="true">潮</span></h2>
+        </div>
+        <p class="chapter-desc">自由画幅。以现代主义几何、测绘与色域，重塑深空秩序。</p>
+      </div>
+      <div class="gallery-grid grid-museum" data-chapter="series-c"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">STAR · SOLAR SYSTEM REALISM ARCHIVE</div>
+        <p class="footer-note">22 Curated Works · Rendered in Blender 5.3.1 Cycles (AgX) · 4K–10K 16-bit Print Masters</p>
+      </div>
+      <div class="footer-right">
+        <span>ONLINE MONOGRAPH · 4K WEBP</span>
+        <a href="#top" class="back-top">返回序厅 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Modal <dialog> Scroll-Snap Exhibition Index Drawer (modern-web-guidance: navigation-drawer) -->
+  <dialog class="Drawer" id="index-drawer" aria-label="22 件作品总目索引">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet" aria-label="作品总目导航">
+        <div class="drawer-head">
+          <div>
+            <div class="drawer-kicker">CATALOG INDEX</div>
+            <h1 class="drawer-title">全集总目 · 22 件典藏</h1>
+          </div>
+          <button type="button" id="drawer-close" class="drawer-close-btn" aria-label="关闭总目" autofocus>✕</button>
+        </div>
+        <div id="drawer-list" class="drawer-list"></div>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Native Modal <dialog> Darkroom Lightbox (modern-web-guidance: dialog + light-dismiss + animate-to-from-top-layer) -->
+  <dialog id="lightbox" class="lightbox" closedby="any" aria-labelledby="lb-title">
+    <div class="lb-shell">
+      <div class="lb-bar lb-chrome">
+        <div class="lb-heading">
+          <span id="lb-code" class="lb-code"></span>
+          <h1 id="lb-title" class="lb-title"></h1>
+          <span id="lb-en" class="lb-en"></span>
+        </div>
+        <div class="lb-controls" role="toolbar" aria-label="灯箱控制">
+          <span id="lb-counter" class="lb-counter" aria-live="polite"></span>
+          <button type="button" class="lb-btn lb-btn-zoom-step" id="btn-zoom-out" title="缩小 (-)" aria-label="缩小">−</button>
+          <button type="button" class="lb-btn lb-zoom-readout" id="btn-zoom-reset" title="重置缩放 (0)" aria-label="重置缩放">100%</button>
+          <button type="button" class="lb-btn lb-btn-zoom-step" id="btn-zoom-in" title="放大 (+)" aria-label="放大">+</button>
+          <button type="button" class="lb-btn" id="btn-info" title="切换导览牌 (I)" aria-label="切换作品说明" aria-pressed="true">导览</button>
+          <form method="dialog" class="lb-close-form">
+            <button type="submit" value="close" id="btn-lb-close" class="lb-btn lb-close" title="关闭 (Esc)" aria-label="关闭暗房灯箱">✕</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="lb-stage" id="lb-stage">
+        <button type="button" class="lb-nav lb-prev lb-chrome" id="btn-prev" title="上一幅 (←)" aria-label="上一幅作品">‹</button>
+        <div class="lb-viewport" id="lb-viewport">
+          <div class="lb-canvas" id="lb-canvas">
+            <img id="lb-img-low" class="lb-img lb-img-low" src="" alt="" decoding="async" />
+            <img id="lb-img-hi" class="lb-img lb-img-hi" src="" alt="" decoding="async" />
+          </div>
+          <div id="lb-loading" class="lb-loading" aria-live="polite">4K 超清原片加载中…</div>
+        </div>
+        <button type="button" class="lb-nav lb-next lb-chrome" id="btn-next" title="下一幅 (→)" aria-label="下一幅作品">›</button>
+      </div>
+
+      <aside class="lb-placard lb-chrome" id="lb-placard" aria-label="作品导览信息">
+        <div class="lb-placard-text">
+          <blockquote id="lb-quote" class="lb-quote"></blockquote>
+          <p id="lb-note" class="lb-note"></p>
+        </div>
+        <div id="lb-specs" class="lb-specs"></div>
+      </aside>
+    </div>
+  </dialog>
+
+  <script src="assets/manifest.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
