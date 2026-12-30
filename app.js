@@ -399,12 +399,21 @@ async function closeTopLayer(element) {
 // - Desktop Mouse: initial 2.6s full reveal -> independent Top / Bottom / Side hover zones
 // - Mobile & Tablet Touch: starts cleanly visible -> single tap toggles pure darkroom <-> HUD
 // =========================================================================
+// modern-web-guidance (performance): yield to main thread to avoid >50ms INP stalls
+function yieldToMain() {
+  if ("scheduler" in window && typeof scheduler.yield === "function") {
+    return scheduler.yield();
+  }
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 function setTouchChrome(visible) {
   touchChromeVisible = visible;
   const showSideOnTablet = visible && window.innerWidth > 640;
   dialog.classList.toggle("show-top", visible);
   dialog.classList.toggle("show-bottom", visible);
   dialog.classList.toggle("show-nav", showSideOnTablet);
+  if (visible) flushPlacardSync();
 }
 
 function updateChromeFromPointer(clientX, clientY) {
@@ -422,6 +431,7 @@ function updateChromeFromPointer(clientX, clientY) {
   dialog.classList.toggle("show-top", inTop);
   dialog.classList.toggle("show-bottom", inBottom);
   dialog.classList.toggle("show-nav", inSide);
+  if (inBottom) flushPlacardSync();
 }
 
 function revealAllChromeBriefly(durationMs = 2600) {
@@ -461,12 +471,20 @@ function flashTopChrome(durationMs = 1800) {
   }, durationMs);
 }
 
+let lastZoomLabel = "100%";
 function applyTransform(animate = false) {
   lbCanvas.classList.toggle("is-animating", animate);
   lbCanvas.style.opacity = "1";
   lbCanvas.style.transform = `translate3d(${viewState.tx}px, ${viewState.ty}px, 0) scale(${viewState.scale})`;
-  btnZoomReset.textContent = `${Math.round(viewState.scale * 100)}%`;
+  const nextLabel = `${Math.round(viewState.scale * 100)}%`;
+  if (nextLabel !== lastZoomLabel) {
+    lastZoomLabel = nextLabel;
+    btnZoomReset.textContent = nextLabel;
+  }
   lbViewport.classList.toggle("is-zoomed", viewState.scale > 1.01);
+  if (viewState.scale > 1.05 && pendingHiPromote) {
+    pendingHiPromote();
+  }
   if (viewState.scale > 1.15) {
     if (introLockActive) {
       clearTimeout(introRevealTimer);
@@ -716,47 +734,242 @@ drawer.addEventListener("cancel", (e) => {
 });
 
 // =========================================================================
+// Bounded Off-DOM Pre-Decode LRU Cache (prevents tablet decode stalls & VRAM bloat)
+// =========================================================================
+const MAX_FULL_CACHE = 3;
+const MAX_THUMB_CACHE = 10;
+const fullImageCache = new Map();  // url -> { img, decoded, promise }
+const thumbImageCache = new Map(); // url -> { img, decoded, promise }
+let loadToken = 0;
+let swipeTimer = null;
+let hiPromoteTimer = null;
+let pendingHiPromote = null;
+let neighborPreloadHandle = null;
+let placardRenderedIndex = -1;
+
+// Persistent quote text + cite nodes to avoid layout teardown/re-creation on switch
+const lbQuoteTextNode = document.createTextNode("");
+const lbQuoteCiteNode = document.createElement("cite");
+lbQuote.append(lbQuoteTextNode, lbQuoteCiteNode);
+
+function flushPlacardSync() {
+  if (activeIndex < 0 || placardRenderedIndex === activeIndex) return;
+  const work = WORKS_CATALOG[activeIndex];
+  const m = manifestData[work.code];
+  if (!work || !m) return;
+  placardRenderedIndex = activeIndex;
+  lbQuoteTextNode.nodeValue = `「${work.quote}」`;
+  lbQuoteCiteNode.textContent = `—— ${work.source}`;
+  lbNote.textContent = work.note;
+  lbSpecs.textContent = `${work.aspect} · ${work.lens} · ${m.masterW}×${m.masterH} (${m.masterBit}-BIT, ${m.masterMB} MB)`;
+}
+
+async function updatePlacardSliced(targetIndex, myToken) {
+  const work = WORKS_CATALOG[targetIndex];
+  const m = manifestData[work.code];
+  if (!work || !m) return;
+  // Wait one frame so image swap + transform animation starts with zero CJK shaping stall
+  await new Promise((r) => requestAnimationFrame(r));
+  if (myToken !== loadToken || !dialog.open) return;
+  // If placard is hidden in pure darkroom mode, skip layout until revealed
+  const placardVisible =
+    !lbPlacard.classList.contains("is-hidden") &&
+    (dialog.classList.contains("show-bottom") || !isTouchInteraction);
+  if (!placardVisible) return;
+
+  lbQuoteTextNode.nodeValue = `「${work.quote}」`;
+  lbQuoteCiteNode.textContent = `—— ${work.source}`;
+  lbSpecs.textContent = `${work.aspect} · ${work.lens} · ${m.masterW}×${m.masterH} (${m.masterBit}-BIT, ${m.masterMB} MB)`;
+  await yieldToMain();
+  await new Promise((r) => requestAnimationFrame(r));
+  if (myToken !== loadToken || !dialog.open) return;
+  lbNote.textContent = work.note;
+  placardRenderedIndex = targetIndex;
+}
+
+function touchLru(cache, key, maxEntries) {
+  if (!cache.has(key)) return;
+  const val = cache.get(key);
+  cache.delete(key);
+  cache.set(key, val);
+  while (cache.size > maxEntries) {
+    const oldestKey = cache.keys().next().value;
+    cache.delete(oldestKey);
+  }
+}
+
+function getOrDecodeImage(url, cache, maxEntries) {
+  const existing = cache.get(url);
+  if (existing) {
+    touchLru(cache, url, maxEntries);
+    return existing;
+  }
+  const img = new Image();
+  img.decoding = "async";
+  const entry = { img, decoded: false, failed: false, promise: null };
+  entry.promise = new Promise((resolve) => {
+    let started = false;
+    const finish = (ok) => {
+      entry.decoded = ok;
+      entry.failed = !ok;
+      resolve(entry);
+    };
+    const decodeAndFinish = () => {
+      if (started) return;
+      started = true;
+      if (typeof img.decode === "function") {
+        img.decode().then(() => finish(true), () => finish(true));
+      } else {
+        finish(true);
+      }
+    };
+    img.onload = decodeAndFinish;
+    img.onerror = () => {
+      if (started) return;
+      started = true;
+      cache.delete(url);
+      finish(false);
+    };
+    img.src = url;
+    if (img.complete && img.naturalWidth > 0) {
+      decodeAndFinish();
+    }
+  });
+  cache.set(url, entry);
+  touchLru(cache, url, maxEntries);
+  return entry;
+}
+
+function cancelNeighborPreload() {
+  if (neighborPreloadHandle === null) return;
+  if (neighborPreloadHandle.type === "idle" && typeof cancelIdleCallback === "function") {
+    cancelIdleCallback(neighborPreloadHandle.id);
+  } else {
+    clearTimeout(neighborPreloadHandle.id);
+  }
+  neighborPreloadHandle = null;
+}
+
+function scheduleNeighborPreload(centerIndex, token) {
+  cancelNeighborPreload();
+  const run = async () => {
+    neighborPreloadHandle = null;
+    if (!dialog.open || token !== loadToken) return;
+    const total = WORKS_CATALOG.length;
+    const neighbors = [
+      WORKS_CATALOG[(centerIndex + 1) % total],
+      WORKS_CATALOG[(centerIndex - 1 + total) % total],
+    ];
+    // Pre-decode lightweight 1600px neighbor thumbs first for instant 60fps swipe
+    for (const w of neighbors) {
+      const m = manifestData[w.code];
+      if (!m || !dialog.open || token !== loadToken) return;
+      await getOrDecodeImage(m.thumb, thumbImageCache, MAX_THUMB_CACHE).promise;
+    }
+    // Pre-fetch & decode next 4K neighbor off-DOM unless Save-Data is enabled
+    if (navigator.connection?.saveData) return;
+    const nextWork = neighbors[0];
+    const nextM = manifestData[nextWork.code];
+    if (nextM && dialog.open && token === loadToken) {
+      await getOrDecodeImage(nextM.full, fullImageCache, MAX_FULL_CACHE).promise;
+    }
+  };
+  if (typeof requestIdleCallback === "function") {
+    neighborPreloadHandle = { type: "idle", id: requestIdleCallback(run, { timeout: 900 }) };
+  } else {
+    neighborPreloadHandle = { type: "timer", id: setTimeout(run, 260) };
+  }
+}
+
+// =========================================================================
 // Darkroom Lightbox Controller
 // =========================================================================
-function loadLightboxWork(index) {
+function loadLightboxWork(index, { swipeDir = 0, fromOpen = false } = {}) {
+  clearTimeout(swipeTimer);
+  clearTimeout(hiPromoteTimer);
+  pendingHiPromote = null;
+  cancelNeighborPreload();
+  const myToken = ++loadToken;
+
   activeIndex = (index + WORKS_CATALOG.length) % WORKS_CATALOG.length;
   const work = WORKS_CATALOG[activeIndex];
   const m = manifestData[work.code];
   if (!m) return;
 
-  resetZoom();
-  revealAllChromeBriefly(2600);
+  resetZoom(false);
+  if (fromOpen || !isTouchInteraction) {
+    revealAllChromeBriefly(2600);
+  }
+
   lbCode.textContent = work.code;
   lbTitle.textContent = work.title;
   lbEn.textContent = work.en;
   lbCounter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${WORKS_CATALOG.length}`;
-  lbQuote.textContent = "";
-  lbQuote.append(document.createTextNode(`「${work.quote}」`));
-  const citeEl = document.createElement("cite");
-  citeEl.textContent = `—— ${work.source}`;
-  lbQuote.append(citeEl);
-  lbNote.textContent = work.note;
-  lbSpecs.textContent = `${work.aspect} · ${work.lens} · ${m.masterW}×${m.masterH} (${m.masterBit}-BIT, ${m.masterMB} MB)`;
+  if (fromOpen) {
+    flushPlacardSync();
+  } else {
+    updatePlacardSliced(activeIndex, myToken);
+  }
 
-  lbImgLow.src = m.thumb;
+  // Immediately show pre-decoded 1600px plate and release previous 4K texture
+  // so tablet GPU memory & decoder never stall during swipe/switch animation.
+  lbImgHi.classList.remove("is-ready", "is-instant");
+  lbImgHi.removeAttribute("src");
+  lbImgLow.width = m.thumbW;
+  lbImgLow.height = m.thumbH;
   lbImgLow.alt = `${work.code} ${work.title}`;
-  lbImgHi.classList.remove("is-ready");
-  lbLoading.classList.add("is-visible");
+  lbImgLow.src = m.thumb;
 
-  const expectedCode = work.code;
-  const hiLoader = new Image();
-  hiLoader.decoding = "async";
-  hiLoader.onload = () => {
-    if (WORKS_CATALOG[activeIndex]?.code !== expectedCode) return;
-    lbImgHi.src = m.full;
-    lbImgHi.alt = `${work.code} ${work.title}`;
-    lbImgHi.classList.add("is-ready");
-    lbLoading.classList.remove("is-visible");
+  lbImgHi.width = m.fullW;
+  lbImgHi.height = m.fullH;
+  lbImgHi.alt = `${work.code} ${work.title}`;
+
+  const promoteHiRes = () => {
+    clearTimeout(hiPromoteTimer);
+    pendingHiPromote = null;
+    if (myToken !== loadToken || !dialog.open) return;
+    const cachedFull = fullImageCache.get(m.full);
+    if (cachedFull?.decoded) {
+      touchLru(fullImageCache, m.full, MAX_FULL_CACHE);
+      lbImgHi.src = m.full;
+      lbImgHi.classList.add("is-ready");
+      lbLoading.classList.remove("is-visible");
+      scheduleNeighborPreload(activeIndex, myToken);
+      return;
+    }
+    lbLoading.classList.add("is-visible");
+    const fullEntry = getOrDecodeImage(m.full, fullImageCache, MAX_FULL_CACHE);
+    fullEntry.promise.then((res) => {
+      if (myToken !== loadToken || !dialog.open) return;
+      if (res.decoded) {
+        lbImgHi.src = m.full;
+        lbImgHi.classList.add("is-ready");
+      }
+      lbLoading.classList.remove("is-visible");
+      scheduleNeighborPreload(activeIndex, myToken);
+    });
   };
-  hiLoader.onerror = () => {
+
+  // Wait for swipe transition to settle (or promote immediately on zoom / short delay on click)
+  const settleDelayMs = swipeDir !== 0 ? 320 : isTouchInteraction ? 220 : 80;
+  pendingHiPromote = promoteHiRes;
+  if (fullImageCache.get(m.full)?.decoded) {
     lbLoading.classList.remove("is-visible");
-  };
-  hiLoader.src = m.full;
+  }
+  hiPromoteTimer = setTimeout(promoteHiRes, settleDelayMs);
+
+  // Smooth directional slide-in after touch swipe (avoids abrupt 110ms snap)
+  if (swipeDir !== 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    lbCanvas.classList.remove("is-animating");
+    lbCanvas.style.transform = `translate3d(${swipeDir * 28}px, 0, 0)`;
+    lbCanvas.style.opacity = "0";
+    requestAnimationFrame(() => {
+      if (myToken !== loadToken) return;
+      lbCanvas.classList.add("is-animating");
+      lbCanvas.style.transform = "translate3d(0px, 0px, 0) scale(1)";
+      lbCanvas.style.opacity = "1";
+    });
+  }
 
   const targetHash = `#work=${encodeURIComponent(work.code)}`;
   if (location.hash !== targetHash) {
@@ -768,17 +981,23 @@ function openLightbox(index) {
   dialog.removeAttribute("data-closing");
   lastPointerX = -1;
   lastPointerY = -1;
-  loadLightboxWork(index);
+  loadLightboxWork(index, { fromOpen: true });
   if (!dialog.open) {
     dialog.showModal();
   }
-  revealAllChromeBriefly(2600);
 }
 
 dialog.addEventListener("close", () => {
   dialog.returnValue = "";
   clearTimeout(introRevealTimer);
   clearTimeout(singleTapTimer);
+  clearTimeout(swipeTimer);
+  clearTimeout(hiPromoteTimer);
+  pendingHiPromote = null;
+  cancelNeighborPreload();
+  loadToken++;
+  lbImgHi.classList.remove("is-ready", "is-instant");
+  lbImgHi.removeAttribute("src");
   introLockActive = false;
   activePointers.clear();
   viewState.dragging = false;
@@ -865,6 +1084,7 @@ btnInfo.addEventListener("click", () => {
   const hidden = lbPlacard.classList.toggle("is-hidden");
   btnInfo.setAttribute("aria-pressed", String(!hidden));
   if (!hidden) {
+    flushPlacardSync();
     dialog.classList.add("show-bottom");
   }
 });
@@ -1042,10 +1262,11 @@ function handlePointerEnd(e) {
     if (isSwipe) {
       const dir = swipeDx < 0 ? 1 : -1;
       lbCanvas.classList.add("is-animating");
-      lbCanvas.style.transform = `translate3d(${dir * -64}px, 0, 0)`;
+      lbCanvas.style.transform = `translate3d(${dir * -48}px, 0, 0)`;
       lbCanvas.style.opacity = "0";
-      setTimeout(() => {
-        loadLightboxWork(activeIndex + dir);
+      clearTimeout(swipeTimer);
+      swipeTimer = setTimeout(() => {
+        loadLightboxWork(activeIndex + dir, { swipeDir: dir });
       }, 110);
     } else {
       resetZoom(true);
@@ -1149,8 +1370,8 @@ function setupScrollSpy() {
       requestAnimationFrame(() => {
         const doc = document.documentElement;
         const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-        const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
-        progressBar.style.width = `${pct.toFixed(2)}%`;
+        const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
         ticking = false;
       });
     },
