@@ -14,11 +14,17 @@
   <!-- Minimal Sticky Museum Navigation + 1px Reading Progress Thread -->
   <nav class="topbar" aria-label="展厅导览">
     <div class="topbar-inner">
-      <a class="brand" href="#top" aria-label="STAR 首页">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span class="brand-name">STAR</span>
-        <span class="brand-sub">ARCHIVE · 22 WORKS</span>
-      </a>
+      <div class="topbar-left">
+        <a class="brand" href="#top" aria-label="STAR 首页">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">STAR</span>
+          <span class="brand-sub">VOL. I · 22 WORKS</span>
+        </a>
+        <div class="vol-switch" role="group" aria-label="卷册切换">
+          <a class="vol-link is-current" href="./" aria-current="page"><span class="vol-prefix">VOL. I · </span>STAR</a>
+          <a class="vol-link" href="./beyond/"><span class="vol-prefix">VOL. II · </span>BEYOND</a>
+        </div>
+      </div>
       <div class="topbar-right">
         <ul class="nav-links">
           <li><a href="#series-a" data-nav="series-a"><span>I</span> 星际巡礼</a></li>
@@ -139,6 +145,18 @@
       <div class="gallery-grid grid-museum" data-chapter="series-c"></div>
     </section>
   </main>
+
+  <!-- Companion Volume Portal: Vol. II BEYOND -->
+  <section class="vol-bridge" aria-label="续卷导览">
+    <a class="vol-bridge-card" href="./beyond/">
+      <div>
+        <div class="vol-bridge-kicker">NEXT VOLUME · STAR VOL. II · 10 WORKS</div>
+        <div class="vol-bridge-title">BEYOND · 太阳系之外写实摄影集</div>
+        <p class="vol-bridge-desc">驶离太阳系边界，步入 4 至 6,000 万光年外的系外世界、银河星云绝壁与星系岛屿。</p>
+      </div>
+      <span class="vol-bridge-cta">步入第二卷 →</span>
+    </a>
+  </section>
 
   <footer class="site-footer">
     <div class="footer-inner">

@@ -40,6 +40,26 @@ html {
   color-scheme: dark;
 }
 
+/* Cross-Document View Transitions between Vol. I (STAR) and Vol. II (BEYOND)
+   (modern-web-guidance: cross-document-transitions) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: 0.28s ease-out both vt-darkroom-out;
+  }
+  ::view-transition-new(root) {
+    animation: 0.34s ease-out both vt-darkroom-in;
+  }
+  @keyframes vt-darkroom-out {
+    to { opacity: 0; }
+  }
+  @keyframes vt-darkroom-in {
+    from { opacity: 0; }
+  }
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -117,6 +137,114 @@ code {
   color: var(--subtle);
   border-left: 1px solid var(--hairline);
   padding-left: 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* Subtle Two-Volume Museum Switcher (Vol. I STAR <-> Vol. II BEYOND) */
+.vol-switch {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.015);
+  padding: 2px;
+  gap: 2px;
+}
+
+.vol-link {
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  padding: 4px 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.vol-link:hover,
+.vol-link:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.vol-link.is-current {
+  color: #040405;
+  background: var(--platinum);
+  font-weight: 600;
+}
+
+/* Cross-Volume Companion Bridge above Footer */
+.vol-bridge {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--u10);
+}
+
+.vol-bridge-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--u4);
+  padding: var(--u5) var(--u5);
+  border: 1px solid var(--hairline);
+  background: linear-gradient(135deg, rgba(205, 199, 188, 0.045) 0%, rgba(8, 9, 12, 0.55) 100%);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.28s ease, background 0.28s ease, transform 0.28s ease;
+}
+
+.vol-bridge-card:hover,
+.vol-bridge-card:focus-visible {
+  border-color: var(--hairline-hover);
+  background: linear-gradient(135deg, rgba(205, 199, 188, 0.09) 0%, rgba(12, 13, 18, 0.72) 100%);
+  outline: none;
+}
+
+.vol-bridge-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: var(--platinum);
+  margin-bottom: 8px;
+}
+
+.vol-bridge-title {
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: #f4f1ea;
+  margin-bottom: 6px;
+}
+
+.vol-bridge-desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.vol-bridge-cta {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  border: 1px solid rgba(205, 199, 188, 0.35);
+  padding: 10px 18px;
+  white-space: nowrap;
+  transition: border-color 0.22s ease, background 0.22s ease;
+}
+
+.vol-bridge-card:hover .vol-bridge-cta {
+  border-color: var(--ink);
+  background: var(--platinum-soft);
 }
 
 .topbar-right {
@@ -1438,6 +1566,11 @@ dialog.lightbox.show-bottom .lb-placard,
   }
   .brand-sub { display: none; }
   .brand-name { font-size: 13px; letter-spacing: 0.24em; }
+  .topbar-left { gap: 10px; }
+  .vol-link { font-size: 9.5px; padding: 4px 7px; letter-spacing: 0.08em; }
+  .vol-link .vol-prefix { display: none; }
+  .vol-bridge { padding: 0 var(--gutter) var(--u8); }
+  .vol-bridge-card { flex-direction: column; align-items: flex-start; padding: var(--u3); gap: var(--u3); }
   .topbar-right { gap: 10px; }
   .nav-links { gap: 10px; }
   .nav-links a {
