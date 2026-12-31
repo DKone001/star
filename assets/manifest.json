@@ -24,10 +24,10 @@
     "masterMB": 121.22,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 117.6,
+    "thumbKB": 107.9,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 922.3
+    "fullKB": 763.1
   },
   "A5": {
     "slug": "A5_jupiter",
@@ -36,13 +36,13 @@
     "masterW": 7050,
     "masterH": 3000,
     "masterBit": 16,
-    "masterMB": 53.53,
+    "masterMB": 121.22,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 34.1,
+    "thumbKB": 31.8,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 183.2
+    "fullKB": 160.1
   },
   "A7": {
     "slug": "A7_uranus",
@@ -51,13 +51,13 @@
     "masterW": 7050,
     "masterH": 3000,
     "masterBit": 16,
-    "masterMB": 42.44,
+    "masterMB": 121.22,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 8.1,
+    "thumbKB": 7.6,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 45.8
+    "fullKB": 41.1
   },
   "A8": {
     "slug": "A8_neptune",
@@ -66,13 +66,13 @@
     "masterW": 7050,
     "masterH": 3000,
     "masterBit": 16,
-    "masterMB": 45.77,
+    "masterMB": 121.22,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 11.8,
+    "thumbKB": 18.1,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 72.6
+    "fullKB": 99.7
   },
   "B1-a": {
     "slug": "B1a_triple_scale",
@@ -81,13 +81,13 @@
     "masterW": 7050,
     "masterH": 3000,
     "masterBit": 16,
-    "masterMB": 31.0,
+    "masterMB": 121.22,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 23.3,
+    "thumbKB": 21.7,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 171.3
+    "fullKB": 159.8
   },
   "B1-b": {
     "slug": "B1b_diptych",
@@ -96,13 +96,13 @@
     "masterW": 7050,
     "masterH": 6028,
     "masterBit": 16,
-    "masterMB": 77.31,
+    "masterMB": 243.56,
     "thumbW": 1600,
     "thumbH": 1368,
-    "thumbKB": 61.6,
+    "thumbKB": 57.9,
     "fullW": 3840,
     "fullH": 3283,
-    "fullKB": 475.2
+    "fullKB": 455.9
   },
   "B2": {
     "slug": "B2_apollo_earthrise",
@@ -111,13 +111,13 @@
     "masterW": 9400,
     "masterH": 4000,
     "masterBit": 16,
-    "masterMB": 131.72,
+    "masterMB": 215.49,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 198.3,
+    "thumbKB": 200.5,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 837.5
+    "fullKB": 859.6
   },
   "B3": {
     "slug": "B3_solar_colossus",
@@ -126,13 +126,13 @@
     "masterW": 9400,
     "masterH": 4000,
     "masterBit": 16,
-    "masterMB": 103.99,
+    "masterMB": 215.49,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 140.1,
+    "thumbKB": 137.1,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 987.8
+    "fullKB": 993.5
   },
   "B5": {
     "slug": "B5_cassini_eclipse",
@@ -141,13 +141,13 @@
     "masterW": 7050,
     "masterH": 3000,
     "masterBit": 16,
-    "masterMB": 42.86,
+    "masterMB": 121.22,
     "thumbW": 1600,
     "thumbH": 681,
-    "thumbKB": 38.7,
+    "thumbKB": 33.8,
     "fullW": 3840,
     "fullH": 1634,
-    "fullKB": 236.0
+    "fullKB": 225.3
   },
   "C1": {
     "slug": "C1_black_square_white_razor",
@@ -324,9 +324,9 @@
     "masterMB": 77.03,
     "thumbW": 686,
     "thumbH": 1600,
-    "thumbKB": 39.3,
+    "thumbKB": 41.5,
     "fullW": 1646,
     "fullH": 3840,
-    "fullKB": 217.7
+    "fullKB": 281.0
   }
 }
